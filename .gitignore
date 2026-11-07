@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+!.env.database.example
+*.log
+.local/
+server/generated/
+node_modules.install-recovery/
+
+# 证书与私钥，不进版本库
+HTTP证书.txt
+*.pem
+*.pfx
+*.p12

@@ -1,0 +1,61 @@
+{
+  "name": "suxinge-home",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "lint": "vue-tsc --noEmit",
+    "test": "node --test server/*.test.js",
+    "backend": "tsx --tsconfig tsconfig.server.json server/bootstrap.ts",
+    "backend:dev": "tsx watch --tsconfig tsconfig.server.json server/bootstrap.ts",
+    "backend:check": "tsc -p tsconfig.server.json",
+    "start": "npm run backend",
+    "postinstall": "prisma generate",
+    "db:setup": "node scripts/database.mjs setup && npm run db:generate && npm run db:migrate",
+    "db:start": "node scripts/database.mjs start",
+    "db:stop": "node scripts/database.mjs stop",
+    "db:status": "node scripts/database.mjs status",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:migrate": "prisma migrate deploy",
+    "db:purge": "tsx --tsconfig tsconfig.server.json scripts/purge-database.ts",
+    "db:test": "tsx --tsconfig tsconfig.server.json --import ./scripts/load-database-env.mjs --test server/persistence.integration.test.ts",
+    "auth:test": "tsx --tsconfig tsconfig.server.json --import ./scripts/load-database-env.mjs --test server/auth.integration.test.ts",
+    "db:test:restart": "tsx --tsconfig tsconfig.server.json scripts/verify-database-restart.ts",
+    "verify:narrative": "node scripts/verify-narrative.cjs"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "@nestjs/serve-static": "^5.0.0",
+    "@prisma/adapter-pg": "7.10.0",
+    "@prisma/client": "7.10.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.1",
+    "pg": "8.16.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.10.2",
+    "@types/pg": "8.15.6",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "embedded-postgres": "18.4.0-beta.17",
+    "prisma": "7.10.0",
+    "sass": "^1.83.0",
+    "tsx": "^4.19.2",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.5",
+    "vue-tsc": "^2.2.0"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.0": true,
+    "@embedded-postgres/windows-x64@18.4.0-beta.17": true,
+    "prisma@7.10.0": true
+  }
+}

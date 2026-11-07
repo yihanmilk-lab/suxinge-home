@@ -1,0 +1,319 @@
+{
+  "sourceReference": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\codex-clipboard-539bb60c-f543-4784-afe8-19169ed15c1f.png",
+  "referenceSize": [
+    1672,
+    941
+  ],
+  "assets": {
+    "left-welcome.png": {
+      "file": "/reference-account/left-welcome.png",
+      "sourceBox": [
+        138,
+        73,
+        824,
+        869
+      ],
+      "size": [
+        686,
+        796
+      ],
+      "role": "decorative",
+      "notes": "Exact noninteractive welcome illustration, including static lettering; contains no form or action."
+    },
+    "garden-clean.png": {
+      "file": "/reference-account/garden-clean.png",
+      "sourceBox": [
+        138,
+        73,
+        824,
+        869
+      ],
+      "size": [
+        686,
+        796
+      ],
+      "role": "decorative",
+      "notes": "Static lettering bands replaced with feathered copied clean paper texture; all garden art untouched. Intended for real DOM text overlay.",
+      "cleanupBoxes": [
+        [
+          190,
+          133,
+          279,
+          184
+        ],
+        [
+          190,
+          238,
+          579,
+          379
+        ],
+        [
+          190,
+          400,
+          605,
+          434
+        ]
+      ],
+      "paperTextureSource": [
+        167,
+        190,
+        317,
+        230
+      ]
+    },
+    "garden-mobile.png": {
+      "file": "/reference-account/garden-mobile.png",
+      "sourceBox": [138, 73, 824, 453],
+      "size": [686, 380],
+      "role": "decorative",
+      "derivedFrom": "garden-clean.png",
+      "derivedCropBox": [0, 0, 686, 380],
+      "notes": "Exact top crop of the reference-derived clean garden asset for mobile DOM backgrounds; no rabbit, live lettering, controls, added artwork or resampling."
+    },
+    "paper-garden.png": {
+      "file": "/reference-account/paper-garden.png",
+      "sourceBox": [
+        824,
+        73,
+        1536,
+        871
+      ],
+      "size": [
+        712,
+        798
+      ],
+      "role": "decorative",
+      "notes": "Blank paper with original bottom-right flowers. Form, close icon, button and shadows removed with copied clean margin texture.",
+      "cleanupBoxes": [
+        [
+          901,
+          137,
+          1134,
+          256
+        ],
+        [
+          900,
+          273,
+          1470,
+          357
+        ],
+        [
+          900,
+          365,
+          1468,
+          442
+        ],
+        [
+          900,
+          458,
+          1468,
+          582
+        ],
+        [
+          900,
+          594,
+          1468,
+          718
+        ],
+        [
+          881,
+          720,
+          1481,
+          853
+        ],
+        [
+          1447,
+          88,
+          1516,
+          154
+        ]
+      ],
+      "paperTextureSourceX": [
+        831,
+        898
+      ]
+    },
+    "user-icon.png": {
+      "file": "/reference-account/user-icon.png",
+      "sourceBox": [
+        934,
+        525,
+        959,
+        554
+      ],
+      "size": [
+        25,
+        29
+      ],
+      "role": "decorative",
+      "notes": "Reference icon color-matted to alpha; HTML input remains the actual control.",
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    "lock-icon.png": {
+      "file": "/reference-account/lock-icon.png",
+      "sourceBox": [
+        934,
+        663,
+        959,
+        691
+      ],
+      "size": [
+        25,
+        28
+      ],
+      "role": "decorative",
+      "notes": "Reference icon color-matted to alpha; HTML input remains the actual control.",
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    "flower-overflow.png": {
+      "file": "/reference-account/flower-overflow.png",
+      "sourceBox": [
+        1535,
+        630,
+        1640,
+        879
+      ],
+      "size": [
+        105,
+        249
+      ],
+      "role": "decorative",
+      "notes": "Original exterior flower RGB with conservative hand-traced alpha masks, 0.45px edge feather; all petals preserved. Source position is x1398,y558 relative to dialog [137,72]; implementation overlaps the paper edge by 1px.",
+      "alphaRange": [
+        0,
+        255
+      ]
+    },
+    "button-leaves.png": {
+      "file": "/reference-account/button-leaves.png",
+      "sourceBox": [
+        1332,
+        741,
+        1459,
+        808
+      ],
+      "size": [
+        127,
+        67
+      ],
+      "role": "decorative",
+      "notes": "Right-end button foliage only, no text/arrow. Original green matte retained, left edge feathered 20px."
+    }
+  },
+  "sampledPalette": {
+    "paper": {
+      "point": [
+        1200,
+        100
+      ],
+      "rgb": [
+        254,
+        252,
+        245
+      ],
+      "hex": "#fefcf5"
+    },
+    "surface": {
+      "point": [
+        1185,
+        593
+      ],
+      "rgb": [
+        254,
+        251,
+        245
+      ],
+      "hex": "#fefbf5"
+    },
+    "tab": {
+      "point": [
+        1373,
+        311
+      ],
+      "rgb": [
+        239,
+        234,
+        223
+      ],
+      "hex": "#efeadf"
+    },
+    "primary": {
+      "point": [
+        1030,
+        756
+      ],
+      "rgb": [
+        122,
+        139,
+        82
+      ],
+      "hex": "#7a8b52"
+    },
+    "border": {
+      "point": [
+        920,
+        506
+      ],
+      "rgb": [
+        227,
+        217,
+        205
+      ],
+      "hex": "#e3d9cd"
+    },
+    "text": {
+      "point": [
+        945,
+        176
+      ],
+      "rgb": [
+        72,
+        50,
+        35
+      ],
+      "hex": "#483223"
+    },
+    "muted": {
+      "point": [
+        1249,
+        479
+      ],
+      "rgb": [
+        230,
+        222,
+        212
+      ],
+      "hex": "#e6ded4"
+    },
+    "welcomeText": {
+      "point": [
+        219,
+        267
+      ],
+      "rgb": [
+        71,
+        44,
+        18
+      ],
+      "hex": "#472c12"
+    },
+    "welcomeGreen": {
+      "point": [
+        205,
+        416
+      ],
+      "rgb": [
+        231,
+        235,
+        205
+      ],
+      "hex": "#e7ebcd"
+    }
+  }
+}

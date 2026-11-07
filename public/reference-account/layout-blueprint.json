@@ -1,0 +1,228 @@
+{
+  "sourceReference": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\codex-clipboard-539bb60c-f543-4784-afe8-19169ed15c1f.png",
+  "referenceCanvas": {
+    "width": 1672,
+    "height": 941
+  },
+  "targetViewport": {
+    "width": 1672,
+    "height": 941
+  },
+  "scale": 1,
+  "dialog": {
+    "x": 137,
+    "y": 72,
+    "w": 1399,
+    "h": 799,
+    "radius": 43
+  },
+  "regions": {
+    "welcome": {
+      "x": 138,
+      "y": 73,
+      "w": 686,
+      "h": 796
+    },
+    "paper": {
+      "x": 824,
+      "y": 73,
+      "w": 712,
+      "h": 798
+    },
+    "form": {
+      "x": 909,
+      "y": 145,
+      "w": 551,
+      "h": 665
+    },
+    "title": {
+      "x": 910,
+      "y": 146,
+      "w": 219,
+      "h": 59
+    },
+    "tabs": {
+      "x": 909,
+      "y": 283,
+      "w": 551,
+      "h": 65
+    },
+    "notice": {
+      "x": 909,
+      "y": 374,
+      "w": 551,
+      "h": 60
+    },
+    "usernameLabel": {
+      "x": 910,
+      "y": 469,
+      "w": 551,
+      "h": 24
+    },
+    "usernameInput": {
+      "x": 909,
+      "y": 505,
+      "w": 551,
+      "h": 68
+    },
+    "passwordLabel": {
+      "x": 910,
+      "y": 606,
+      "w": 551,
+      "h": 24
+    },
+    "passwordInput": {
+      "x": 909,
+      "y": 642,
+      "w": 551,
+      "h": 68
+    },
+    "submit": {
+      "x": 909,
+      "y": 738,
+      "w": 551,
+      "h": 72
+    },
+    "close": {
+      "x": 1456,
+      "y": 95,
+      "w": 51,
+      "h": 51
+    }
+  },
+  "welcomeAnchors": {
+    "brand": [
+      195,
+      141
+    ],
+    "brandUnderline": [
+      195,
+      178,
+      273,
+      179
+    ],
+    "title": [
+      198,
+      242
+    ],
+    "subtitle": [
+      199,
+      402
+    ]
+  },
+  "sampledPalette": {
+    "paper": {
+      "point": [
+        1200,
+        100
+      ],
+      "rgb": [
+        254,
+        252,
+        245
+      ],
+      "hex": "#fefcf5"
+    },
+    "surface": {
+      "point": [
+        1185,
+        593
+      ],
+      "rgb": [
+        254,
+        251,
+        245
+      ],
+      "hex": "#fefbf5"
+    },
+    "tab": {
+      "point": [
+        1373,
+        311
+      ],
+      "rgb": [
+        239,
+        234,
+        223
+      ],
+      "hex": "#efeadf"
+    },
+    "primary": {
+      "point": [
+        1030,
+        756
+      ],
+      "rgb": [
+        122,
+        139,
+        82
+      ],
+      "hex": "#7a8b52"
+    },
+    "border": {
+      "point": [
+        920,
+        506
+      ],
+      "rgb": [
+        227,
+        217,
+        205
+      ],
+      "hex": "#e3d9cd"
+    },
+    "text": {
+      "point": [
+        945,
+        176
+      ],
+      "rgb": [
+        72,
+        50,
+        35
+      ],
+      "hex": "#483223"
+    },
+    "muted": {
+      "point": [
+        1249,
+        479
+      ],
+      "rgb": [
+        230,
+        222,
+        212
+      ],
+      "hex": "#e6ded4"
+    },
+    "welcomeText": {
+      "point": [
+        219,
+        267
+      ],
+      "rgb": [
+        71,
+        44,
+        18
+      ],
+      "hex": "#472c12"
+    },
+    "welcomeGreen": {
+      "point": [
+        205,
+        416
+      ],
+      "rgb": [
+        231,
+        235,
+        205
+      ],
+      "hex": "#e7ebcd"
+    }
+  },
+  "notes": [
+    "Only supplied-reference pixels in all raster assets.",
+    "Every interactive control must remain original live DOM.",
+    "Crop right/bottom coordinates are exclusive."
+  ]
+}

@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../server/generated/prisma"
+  moduleFormat = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  username      String?        @unique @db.VarChar(32)
+  passwordHash  String?        @db.VarChar(256)
+  saveHistory   Boolean        @default(false)
+  retentionDays Int            @default(30)
+  historyVersion Int           @default(0)
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
+  expiresAt     DateTime?      @db.Timestamptz(3)
+  sessions      Session[]
+  roles         Role[]
+  conversations Conversation[]
+  creations     Creation[]
+  safetyEvents  SafetyEvent[]
+
+  @@index([expiresAt])
+  @@map("users")
+}
+
+// Short-lived counters only: neither raw IP addresses nor attempted usernames are stored.
+model AuthThrottle {
+  key       String   @id @db.Char(64)
+  attempts  Int      @default(1)
+  expiresAt DateTime @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("auth_throttles")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique @db.Char(64)
+  userId    String   @db.Uuid
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Role {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @db.Uuid
+  key           String   @db.VarChar(64)
+  name          String   @db.VarChar(24)
+  description   String   @db.VarChar(160)
+  traits        String[]
+  speakingStyle String   @db.VarChar(160)
+  responseStyle String   @db.VarChar(160)
+  salutation    String   @db.VarChar(32)
+  image         String   @db.VarChar(2048)
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@map("roles")
+}
+
+model Conversation {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  roleId    String    @db.VarChar(64)
+  title     String    @db.VarChar(80)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+  expiresAt DateTime  @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  Message[]
+
+  @@index([userId, updatedAt, id])
+  @@index([expiresAt])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @db.Uuid
+  position       Int
+  from           String       @db.VarChar(16)
+  text           String
+  source         String?      @db.VarChar(32)
+  model          String?      @db.VarChar(120)
+  createdAt      DateTime     @default(now()) @db.Timestamptz(3)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, position])
+  @@map("messages")
+}
+
+// Reserved for explicit saving in a later iteration; generation does not auto-save works.
+model Creation {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  kind      String   @db.VarChar(16)
+  title     String   @db.VarChar(120)
+  content   String
+  imageUrl  String?  @db.VarChar(2048)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([expiresAt])
+  @@map("creations")
+}
+
+// No raw text, IP address, transcript, or prompt belongs in this table.
+model SafetyEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  level     String   @db.VarChar(16)
+  action    String   @db.VarChar(32)
+  channel   String   @db.VarChar(32)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("safety_events")
+}

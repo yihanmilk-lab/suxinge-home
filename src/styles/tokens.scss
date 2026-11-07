@@ -1,0 +1,31 @@
+:root {
+  --color-bg: #f6ead5; --color-surface: #fffaf0; --color-paper: #fffdf6;
+  --color-text-primary: #432719; --color-text-secondary: #80624e; --color-text-muted: #a58d78;
+  --color-green: #9eb968; --color-green-deep: #78954d; --color-coral: #f58b68; --color-border: #ead7bc;
+  --radius-card: 30px; --radius-pill: 999px; --shadow-paper: 0 20px 55px -28px rgba(112,70,42,.32);
+  --layout-content-max: 1280px; --layout-grid-gap: 14px; --video-radius: 20px;
+  --font-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
+  --home-paper: #f8f0df;
+  --home-ink: #3a2017;
+  --home-muted: #8a6756;
+  --home-green: #9bb968;
+  --home-green-strong: #78984a;
+  --home-coral: #f18c69;
+  --home-border: #e2c8a4;
+  --home-title-size: clamp(40px, 3.55vw, 60px);
+  --home-subtitle-size: clamp(16px, 1.3vw, 22px);
+  --font-ui: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* Studio pages: measured from the 1672 × 941 supplied reference exports. */
+  --studio-paper: #fff9ec;
+  --studio-ink: #442417;
+  --studio-muted: #96735e;
+  --studio-line: #edd6b7;
+  --studio-green: #93aa60;
+  --studio-orange: #f6936d;
+  --studio-title-size: clamp(36px, 4.55cqw, 64px);
+  --studio-heading-size: clamp(21px, 2.1cqw, 30px);
+  --studio-body-size: clamp(15px, 1.42cqw, 20px);
+  --studio-card-radius: 24px;
+  --studio-gap: clamp(14px, 1.7cqw, 24px);
+  --studio-paper-shadow: 0 8px 16px rgba(125, 70, 27, .14), 0 1px 2px #a56e3633;
+}
