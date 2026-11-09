@@ -1,23 +1,21 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import Sidebar from "@/components/Sidebar.vue";
-import HomePage from "@/components/HomePage.vue";
-import StoryJourney from "@/components/StoryJourney.vue";
-import StartChatPage from "@/components/StartChatPage.vue";
-import CreationPage from '@/components/CreationPage.vue';
-import CreationRecordsPage from '@/components/CreationRecordsPage.vue';
-import AboutPage from '@/components/AboutPage.vue';
-import RoleManagementPage from '@/components/RoleManagementPage.vue';
-import ClassroomResearchPage from "@/components/ClassroomResearchPage.vue";
 import AccountDialog from '@/components/AccountDialog.vue';
 import { useAccount } from '@/composables/useAccount';
 import { useCreations } from '@/composables/useCreations';
+import { isPageKey } from '@/router';
 import type { CreationInput } from '@/types/creation';
 import '@/styles/studio.scss';
-import referenceBackground from "@/assets/reference-background.png";
-import homeReferenceBackground from "@/assets/reference-home/home-background-clean.png";
-import narrativeBackground from "@/assets/reference-narrative-background.png";
-import startChatBackground from "@/assets/reference-start-chat/background.png";
+import referenceBackground from "@/assets/reference-background.webp";
+import homeReferenceBackground from "@/assets/reference-home/home-background-clean.webp";
+import narrativeBackground from "@/assets/reference-narrative-background.webp";
+import startChatBackground from "@/assets/reference-start-chat/background.webp";
+
+const route = useRoute();
+const router = useRouter();
+const activeItem = computed(() => (typeof route.name === "string" && isPageKey(route.name) ? route.name : "home"));
 const storyReturn = ref(false);
 const incomingStoryText = ref<{text: string; id: number} | null>(null);
 function openStoryFromChat(text: string) { incomingStoryText.value = { text: text.slice(0, 180), id: Date.now() }; navigate('story'); }
@@ -28,8 +26,7 @@ const accountOpen = ref(false);
 const accountNotice = ref('');
 const { profile, identityReady, identityRevision, accountAvailable, initializeAccount, refreshIdentity } = useAccount();
 const reconnecting = ref(false);
-const sidebarCollapsed = ref(false);
-const activeItem = ref(window.location.hash === "#classroom" ? "classroom" : "home");
+const sidebarCollapsed = ref(activeItem.value === "story");
 const { records, storageNotice, save, toggleFavorite } = useCreations();
 const editingId = ref<string>();
 const creationKind = ref<CreationInput['kind']>('letter');
@@ -39,7 +36,15 @@ const editingRecord = computed(() => records.value.find(record => record.id === 
 const isStudioPage = computed(() => ['roles','create','records','about'].includes(activeItem.value));
 const conversationContext = ref<{ mode: string; prompt: string } | null>(null);
 const activeBackground = computed(() => isStudioPage.value ? `/reference-studio/${activeItem.value}-background.webp` : activeItem.value === "story" ? narrativeBackground : activeItem.value === "chat" ? startChatBackground : activeItem.value === "home" ? homeReferenceBackground : referenceBackground);
-function navigate(key: string) { if (activeItem.value === 'story' && ['roles','records','create'].includes(key)) storyReturn.value = true; else if (key === 'home') storyReturn.value = false; activeItem.value = key; drawerOpen.value = false; sidebarCollapsed.value = key === 'story'; if (key === 'classroom') window.history.replaceState(null, '', '#classroom'); else if (window.location.hash === '#classroom') window.history.replaceState(null, '', window.location.pathname + window.location.search); }
+function leavesStory(key: string) { return key === 'roles' || key === 'records' || key === 'create'; }
+function navigate(key: string) {
+  if (!isPageKey(key)) return;
+  if (activeItem.value === 'story' && leavesStory(key)) storyReturn.value = true;
+  else if (key === 'home') storyReturn.value = false;
+  drawerOpen.value = false;
+  sidebarCollapsed.value = key === 'story';
+  if (route.name !== key) void router.push({ name: key });
+}
 function handleShellMouseMove(event: MouseEvent) {
   if (activeItem.value !== 'story' || window.innerWidth <= 768) return;
   if (event.clientX <= 48) sidebarCollapsed.value = false;
@@ -61,9 +66,8 @@ function saveWork(input: CreationInput) {
 }
 function openNewConversation(context: { mode: string; prompt: string }) {
   conversationContext.value = context;
-  activeItem.value = "home";
   drawerOpen.value = false;
-  nextTick(() => document.querySelector<HTMLInputElement>("#message-input")?.focus());
+  void router.push({ name: 'home' }).then(() => nextTick(() => document.querySelector<HTMLInputElement>("#message-input")?.focus()));
 }
 function handleHomeNavigate(key: string) {
   if (key === 'create') {
@@ -78,9 +82,55 @@ async function retryConnection() {
   try { await refreshIdentity(); }
   finally { reconnecting.value = false; }
 }
+const pageBindings = computed(() => {
+  switch (activeItem.value) {
+    case "story":
+      return { incomingDrawing: incomingDrawing.value, incomingStoryText: incomingStoryText.value };
+    case "home":
+      return { conversationContext: conversationContext.value };
+    case "create":
+      return { editing: editingRecord.value, initialKind: creationKind.value, initialContext: creationContext.value };
+    case "records":
+      return { records: records.value, notice: storageNotice.value || creationNotice.value };
+    default:
+      return {};
+  }
+});
+const pageListeners = computed(() => {
+  switch (activeItem.value) {
+    case "story":
+      return { exit: () => navigate("home"), records: () => navigate("records"), roles: () => navigate("roles"), create: createFromStory };
+    case "home":
+      return { navigate: handleHomeNavigate, drawing: openDrawing, storyContext: openStoryFromChat, account: () => { accountOpen.value = true; } };
+    case "create":
+      return { save: saveWork };
+    case "records":
+      return { create: () => createWork(), edit: (id: string) => createWork(id), favorite: toggleFavorite };
+    case "about":
+      return { home: () => navigate("home") };
+    case "chat":
+      return { startConversation: openNewConversation };
+    default:
+      return {};
+  }
+});
+// The first revision is account bootstrap. Forcing home there would drop a refreshed or pasted URL.
+let identityBootstrapped = false;
 watch(identityRevision, () => {
-  activeItem.value = 'home'; drawerOpen.value = false; sidebarCollapsed.value = false;
+  const accountSwitch = identityBootstrapped;
+  identityBootstrapped = true;
+  drawerOpen.value = false;
   editingId.value = undefined; incomingDrawing.value = null; incomingStoryText.value = null; conversationContext.value = null; creationNotice.value = ''; accountNotice.value = '';
+  if (!accountSwitch) return;
+  sidebarCollapsed.value = false;
+  if (route.name !== "home") void router.replace({ name: "home" });
+});
+watch(() => route.name, (name, previous) => {
+  if (typeof name !== "string" || typeof previous !== "string" || name === previous) return;
+  if (previous === "story" && leavesStory(name)) storyReturn.value = true;
+  else if (name === "home") storyReturn.value = false;
+  drawerOpen.value = false;
+  sidebarCollapsed.value = name === "story";
 });
 initializeAccount();
 </script>
@@ -101,16 +151,16 @@ initializeAccount();
         <button type="button" :disabled="reconnecting" @click="retryConnection">{{ reconnecting ? '正在重试…' : '重试连接' }}</button>
       </div>
       <div v-if="!identityReady" class="identity-loading" role="status">正在确认账号身份，稍候就好……</div>
-      <template v-else :key="identityRevision">
+      <template v-else>
       <button v-if="storyReturn && ['roles', 'records', 'create'].includes(activeItem)" class="return-journey" type="button" @click="navigate('story'); storyReturn = false">‹ 返回当前故事</button>
-      <KeepAlive><ClassroomResearchPage v-if="activeItem === 'classroom'" /></KeepAlive>
-      <KeepAlive><StoryJourney v-if="activeItem === 'story'" :incoming-drawing="incomingDrawing" :incoming-story-text="incomingStoryText" @exit="navigate('home')" @records="navigate('records')" @roles="navigate('roles')" @create="createFromStory" /></KeepAlive>
-      <StartChatPage v-if="activeItem === 'chat'" @start-conversation="openNewConversation" />
-      <RoleManagementPage v-else-if="activeItem === 'roles'" />
-      <CreationPage v-else-if="activeItem === 'create'" :editing="editingRecord" :initial-kind="creationKind" :initial-context="creationContext" @save="saveWork" />
-      <CreationRecordsPage v-else-if="activeItem === 'records'" :records="records" :notice="storageNotice || creationNotice" @create="createWork()" @edit="createWork" @favorite="toggleFavorite" />
-      <AboutPage v-else-if="activeItem === 'about'" @home="navigate('home')" />
-      <HomePage v-else-if="activeItem === 'home'" :conversation-context="conversationContext" @navigate="handleHomeNavigate" @drawing="openDrawing" @story-context="openStoryFromChat" @account="accountOpen = true" />
+      <div class="page-host" :key="identityRevision">
+        <router-view v-slot="{ Component, route: pageRoute }">
+          <KeepAlive>
+            <component :is="Component" v-if="pageRoute.meta.keepAlive" :key="String(pageRoute.name)" v-bind="pageBindings" v-on="pageListeners" />
+          </KeepAlive>
+          <component :is="Component" v-if="Component && !pageRoute.meta.keepAlive" v-bind="pageBindings" v-on="pageListeners" />
+        </router-view>
+      </div>
       </template>
     </main>
     <AccountDialog :open="accountOpen" @close="accountOpen = false" @completed="accountNotice = $event" />
@@ -129,6 +179,7 @@ initializeAccount();
 
 <style scoped>
 .return-journey{align-self:flex-start;margin:12px 0 -25px;z-index:4;padding:8px 15px;border:1px solid #dccdb8;border-radius:999px;background:#fffaf0;color:#795b47;cursor:pointer}
+.page-host{display:contents}
 </style>
 
 <style scoped>

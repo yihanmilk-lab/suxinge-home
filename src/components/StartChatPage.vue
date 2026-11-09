@@ -2,16 +2,16 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { conversationModes, conversationPrompts } from "@/data/mock";
 
-import branchLayer from "@/assets/reference-start-chat/layers/02_start_chat_02.png";
-import headingLayer from "@/assets/reference-start-chat/layers/07_start_chat_07.png";
-import bookLayer from "@/assets/reference-start-chat/layers/08_start_chat_08.png";
-import leftModeLayer from "@/assets/reference-start-chat/layers/09_start_chat_09.png";
-import rabbitLayer from "@/assets/reference-start-chat/layers/10_start_chat_10.png";
-import rightModeLayer from "@/assets/reference-start-chat/layers/11_start_chat_11.png";
-import promptLayer from "@/assets/reference-start-chat/layers/12_start_chat_12.png";
-import ctaLayer from "@/assets/reference-start-chat/layers/13_start_chat_13.png";
-import noteLayer from "@/assets/reference-start-chat/layers/14_start_chat_14.png";
-import deskBooksLayer from "@/assets/reference-start-chat/layers/15_start_chat_15.png";
+import branchLayer from "@/assets/reference-start-chat/layers/02_start_chat_02.webp";
+import headingLayer from "@/assets/reference-start-chat/layers/07_start_chat_07.webp";
+import bookLayer from "@/assets/reference-start-chat/layers/08_start_chat_08.webp";
+import leftModeLayer from "@/assets/reference-start-chat/layers/09_start_chat_09.webp";
+import rabbitLayer from "@/assets/reference-start-chat/layers/10_start_chat_10.webp";
+import rightModeLayer from "@/assets/reference-start-chat/layers/11_start_chat_11.webp";
+import promptLayer from "@/assets/reference-start-chat/layers/12_start_chat_12.webp";
+import ctaLayer from "@/assets/reference-start-chat/layers/13_start_chat_13.webp";
+import noteLayer from "@/assets/reference-start-chat/layers/14_start_chat_14.webp";
+import deskBooksLayer from "@/assets/reference-start-chat/layers/15_start_chat_15.webp";
 
 const referenceSize = { width: 1672, height: 941 };
 const selectedMode = ref("suxin-rabbit");
