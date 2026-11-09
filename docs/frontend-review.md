@@ -265,15 +265,22 @@ TypeScript 开了 `strict`。`npm run lint` 目前就是 `vue-tsc --noEmit`，�
 | 文件 | 作用 |
 | --- | --- |
 | `.editorconfig` | UTF-8、LF、2 空格 |
-| `.prettierrc.json`、`.prettierignore` | 行宽 100、单引号、尾逗号。`npm run format:check` 目前会列出约 30 个未格式化的 `src` 文件 |
-| `eslint.config.js` | ESLint 10 + `eslint-plugin-vue` + `typescript-eslint`。`npm run lint:eslint` 现在可以通过 |
+| `.prettierrc.json`、`.prettierignore` | 行宽 100、单引号、尾逗号。脚本和 Vue `<script>` 里单引号约 2373 处、双引号约 630 处，所以用 `singleQuote: true`。HTML 属性仍用双引号，Prettier 默认不改。`npm run format:check` 目前会列出约 30 个未格式化的 `src` 文件，这次没有批量格式化 |
+| `eslint.config.js` | ESLint 10 + `eslint-plugin-vue` + `typescript-eslint`。`vue/no-template-key` 和 `preserve-caught-error` 已打开。配置文件本身用单引号 |
 | `package.json` | 新增 `lint:eslint`、`format:check`。原来的 `lint` 仍是 `vue-tsc --noEmit` |
 
-有意关掉的规则，以及原因：
+`vue/no-template-key` 在本分支的 `App.vue` 上仍会报第 104 行的 `<template :key>`。PR #1 已把这个 key 移到 `div.page-host`。本 PR 不改 `App.vue`，需要在 PR #1 之后合并；合进去之后这条规则可以通过。
+
+`preserve-caught-error` 在存量代码上仍会报错，这次没有改这些 `catch`。`tsconfig.json` 的 `lib` 是 ES2020，`new Error(message, { cause })` 会让 `vue-tsc` 报「Expected 0-1 arguments」。四处位置：
+
+- `src/composables/useAccount.ts` 第 73 行、第 170 行
+- `src/composables/useCompanionRoles.ts` 第 132 行、第 133 行
+
+界面上的提示句子保持原样。要消掉这 4 条，需要先把 `ES2022.Error` 加进 `lib`，再给这四处补上 `cause`。
+
+仍关掉的规则：
 
 - `no-unused-vars`：首页还有整段未使用的旧布局，打开就会全红。对应 P1-7、P1-19。
-- `vue/no-template-key`：问题在 `App.vue` 第 104 行，本轮不能改。对应 P0-2。
-- `preserve-caught-error`：现有 `catch` 会新抛一句给界面看，没有挂 `cause`。可以以后再收紧。
 - `scripts/**` 未纳入检查，那些是 CommonJS 脚本。
 
 Stylelint、commitlint 没有加。样式还是单行，提交约定可以等格式化之后再上。
