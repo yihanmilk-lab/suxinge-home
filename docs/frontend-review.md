@@ -271,12 +271,7 @@ TypeScript 开了 `strict`。`npm run lint` 目前就是 `vue-tsc --noEmit`，�
 
 `vue/no-template-key` 在本分支的 `App.vue` 上仍会报第 104 行的 `<template :key>`。PR #1 已把这个 key 移到 `div.page-host`。本 PR 不改 `App.vue`，需要在 PR #1 之后合并；合进去之后这条规则可以通过。
 
-`preserve-caught-error` 在存量代码上仍会报错，这次没有改这些 `catch`。`tsconfig.json` 的 `lib` 是 ES2020，`new Error(message, { cause })` 会让 `vue-tsc` 报「Expected 0-1 arguments」。四处位置：
-
-- `src/composables/useAccount.ts` 第 73 行、第 170 行
-- `src/composables/useCompanionRoles.ts` 第 132 行、第 133 行
-
-界面上的提示句子保持原样。要消掉这 4 条，需要先把 `ES2022.Error` 加进 `lib`，再给这四处补上 `cause`。
+`preserve-caught-error` 的 4 处已经补上 `cause`：`useAccount.ts` 第 73 行、第 170 行，`useCompanionRoles.ts` 第 132 行、第 133 行。`tsconfig.json` 的 `target` 仍是 ES2020，只在 `lib` 里加了 `ES2022.Error`，用来识别 `Error` 的第二个参数。界面读到的仍是原来的 `message`。
 
 仍关掉的规则：
 
