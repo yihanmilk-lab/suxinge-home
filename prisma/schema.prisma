@@ -74,6 +74,7 @@ model Role {
 model Conversation {
   id        String    @id @default(uuid()) @db.Uuid
   userId    String    @db.Uuid
+  // Built-in ROLE_PROFILES id or Role.key. Not Role.id, so this stays without a foreign key.
   roleId    String    @db.VarChar(64)
   title     String    @db.VarChar(80)
   createdAt DateTime  @default(now()) @db.Timestamptz(3)
@@ -91,6 +92,7 @@ model Message {
   id             String       @id @default(uuid()) @db.Uuid
   conversationId String       @db.Uuid
   position       Int
+  // messages_from_check (202610170001_initial): 'me' | 'rabbit'.
   from           String       @db.VarChar(16)
   text           String
   source         String?      @db.VarChar(32)
@@ -103,6 +105,7 @@ model Message {
 }
 
 // Reserved for explicit saving in a later iteration; generation does not auto-save works.
+// kind stays a free string: nothing in server/ or functions/ writes it except a delete-cascade test fixture.
 model Creation {
   id        String   @id @default(uuid()) @db.Uuid
   userId    String   @db.Uuid
@@ -120,10 +123,13 @@ model Creation {
 }
 
 // No raw text, IP address, transcript, or prompt belongs in this table.
+// level and action are closed by CHECK constraints. channel stays a free string: the writer accepts any entry name.
 model SafetyEvent {
   id        String   @id @default(uuid()) @db.Uuid
   userId    String   @db.Uuid
+  // safety_events_level_check: 'high-risk'. Classifier levels distress and normal are not stored.
   level     String   @db.VarChar(16)
+  // safety_events_action_check: 'blocked'.
   action    String   @db.VarChar(32)
   channel   String   @db.VarChar(32)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
