@@ -120,6 +120,15 @@ SELECT "action", count(*) FROM "safety_events" WHERE "action" IS DISTINCT FROM '
 
 有结果时先处理这些行，再重新迁移。空结果表示现有数据已经符合约束。
 
+回滚只去掉本次新增的两个约束，不改已有行，也不动 `messages_from_check`。下面的语句是手工执行的，不能放进 `prisma migrate`，否则部署时会把刚加上的约束立刻删掉：
+
+```sql
+ALTER TABLE "safety_events" DROP CONSTRAINT IF EXISTS "safety_events_level_check";
+ALTER TABLE "safety_events" DROP CONSTRAINT IF EXISTS "safety_events_action_check";
+```
+
+执行后这两列重新接受任意字符串。需要恢复限制时，重新执行迁移文件里的两条 `ADD CONSTRAINT`。同一段回滚也写在 `prisma/migrations/202611090001_safety_event_value_checks/migration.sql` 的注释中。
+
 ## 故障排查
 
 `/api/health` 能返回，并不意味着数据库已经可用。检查数据库相关接口的返回、数据库进程和迁移结果。
