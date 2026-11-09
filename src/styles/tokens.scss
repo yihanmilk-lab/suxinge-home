@@ -1,31 +1,172 @@
+// 素心阁语义 token。新样式只写 --sx-*。
+// --color-*、--home-*、--studio-* 保留为别名：色值相同的指向语义 token，
+// 色值不同的指向 --sx-legacy-*，计算值和这一轮之前逐字相同。
+// 页面组件、App.vue 这一轮不改。规范见 docs/design-system.md。
+
+$sx-bp-phone: 768px;
+$sx-bp-tablet: 1200px;
+$sx-bp-projection: 1350px;
+
+@mixin sx-phone {
+  @media (max-width: $sx-bp-phone) { @content; }
+}
+@mixin sx-tablet {
+  @media (min-width: 769px) and (max-width: $sx-bp-tablet) { @content; }
+}
+@mixin sx-projection {
+  @media (min-width: $sx-bp-projection) { @content; }
+}
+
 :root {
-  --color-bg: #f6ead5; --color-surface: #fffaf0; --color-paper: #fffdf6;
-  --color-text-primary: #432719; --color-text-secondary: #80624e; --color-text-muted: #a58d78;
-  --color-green: #9eb968; --color-green-deep: #78954d; --color-coral: #f58b68; --color-border: #ead7bc;
-  --radius-card: 30px; --radius-pill: 999px; --shadow-paper: 0 20px 55px -28px rgba(112,70,42,.32);
-  --layout-content-max: 1280px; --layout-grid-gap: 14px; --video-radius: 20px;
-  --font-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
-  --home-paper: #f8f0df;
-  --home-ink: #3a2017;
-  --home-muted: #8a6756;
-  --home-green: #9bb968;
-  --home-green-strong: #78984a;
-  --home-coral: #f18c69;
-  --home-border: #e2c8a4;
-  --home-title-size: clamp(40px, 3.55vw, 60px);
-  --home-subtitle-size: clamp(16px, 1.3vw, 22px);
-  --font-ui: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-  /* Studio pages: measured from the 1672 × 941 supplied reference exports. */
-  --studio-paper: #fff9ec;
-  --studio-ink: #442417;
-  --studio-muted: #96735e;
-  --studio-line: #edd6b7;
-  --studio-green: #93aa60;
-  --studio-orange: #f6936d;
-  --studio-title-size: clamp(36px, 4.55cqw, 64px);
-  --studio-heading-size: clamp(21px, 2.1cqw, 30px);
-  --studio-body-size: clamp(15px, 1.42cqw, 20px);
-  --studio-card-radius: 24px;
-  --studio-gap: clamp(14px, 1.7cqw, 24px);
-  --studio-paper-shadow: 0 8px 16px rgba(125, 70, 27, .14), 0 1px 2px #a56e3633;
+  /* 底色与纸面 */
+  --sx-bg: #f6ead5;
+  --sx-surface: #fffaf0;
+  --sx-paper: #fffdf6;
+
+  /* 文字。弱文字在纸面上达不到 WCAG AA，见规范第 10 节。 */
+  --sx-text: #432719;
+  --sx-text-secondary: #80624e;
+  --sx-text-muted: #a58d78;
+  --sx-inverse: #fffaf1;
+
+  /* 草绿与珊瑚。浅色只做铺底和图标，不承载正文。 */
+  --sx-green: #9eb968;
+  --sx-green-deep: #78954d;
+  --sx-green-ink: #697f49;
+  --sx-green-soft: #e9efd8;
+  --sx-coral: #f58b68;
+  --sx-coral-deep: #c56340;
+  --sx-coral-soft: #f7dfd5;
+
+  /* 边框、状态、木色、投影染色、遮罩 */
+  --sx-border: #ead7bc;
+  --sx-border-strong: #d9bd96;
+  --sx-danger: #a4503d;
+  --sx-danger-soft: #fff5e9;
+  --sx-wood: #a86732;
+  --sx-wood-deep: #7e412c;
+  --sx-wood-light: #dca771;
+  --sx-shadow: #70462a;
+  --sx-scrim: #3c251b;
+  --sx-white: #ffffff;
+  --sx-black: #000000;
+
+  /* 达标修正。还没有任何组件引用，避免这一轮改渲染。 */
+  --sx-text-muted-aa: #7e6655;
+  --sx-green-on: #687e48;
+  --sx-green-text: #5b723a;
+  --sx-coral-text: #b45a3a;
+
+  /* 字体。--font-sans 以前没有定义，首页有一处未使用的类在引用它。 */
+  --sx-font-serif: "Noto Serif SC", "Songti SC", "STSong", serif;
+  --sx-font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif: var(--sx-font-serif);
+  --font-ui: var(--sx-font-sans);
+  --font-sans: var(--sx-font-sans);
+
+  /* 字号阶梯，以及仍在使用的流体标题。 */
+  --sx-font-size-2xs: 11px;
+  --sx-font-size-xs: 12px;
+  --sx-font-size-sm: 14px;
+  --sx-font-size-md: 16px;
+  --sx-font-size-lg: 18px;
+  --sx-font-size-xl: 21px;
+  --sx-font-size-2xl: 26px;
+  --sx-font-size-3xl: 30px;
+  --sx-font-size-display: clamp(40px, 3.55vw, 60px);
+  --sx-font-size-home-subtitle: clamp(16px, 1.3vw, 22px);
+  --sx-font-size-studio-display: clamp(36px, 4.55cqw, 64px);
+  --sx-font-size-studio-heading: clamp(21px, 2.1cqw, 30px);
+  --sx-font-size-studio-body: clamp(15px, 1.42cqw, 20px);
+  --home-title-size: var(--sx-font-size-display);
+  --home-subtitle-size: var(--sx-font-size-home-subtitle);
+  --studio-title-size: var(--sx-font-size-studio-display);
+  --studio-heading-size: var(--sx-font-size-studio-heading);
+  --studio-body-size: var(--sx-font-size-studio-body);
+
+  /* 圆角阶梯。20 / 24 / 30 对应原来的三个具名圆角。 */
+  --sx-radius-xs: 4px;
+  --sx-radius-sm: 8px;
+  --sx-radius-md: 12px;
+  --sx-radius-lg: 16px;
+  --sx-radius-xl: 20px;
+  --sx-radius-2xl: 24px;
+  --sx-radius-3xl: 30px;
+  --sx-radius-pill: 999px;
+  --sx-radius-full: 50%;
+  --radius-card: var(--sx-radius-3xl);
+  --radius-pill: var(--sx-radius-pill);
+  --video-radius: var(--sx-radius-xl);
+  --studio-card-radius: var(--sx-radius-2xl);
+
+  /* 阴影。md / lg 的字符串与原来的两个变量相同。 */
+  --sx-shadow-sm: 0 3px 10px rgba(112, 70, 42, 0.12);
+  --sx-shadow-md: 0 8px 16px rgba(125, 70, 27, .14), 0 1px 2px #a56e3633;
+  --sx-shadow-lg: 0 20px 55px -28px rgba(112,70,42,.32);
+  --sx-shadow-overlay: 0 25px 80px #3c251b66;
+  --shadow-paper: var(--sx-shadow-lg);
+  --studio-paper-shadow: var(--sx-shadow-md);
+
+  /* 间距。14px 是现有壳层和网格的间隙，先单独保留。 */
+  --sx-space-1: 4px;
+  --sx-space-2: 8px;
+  --sx-space-3: 12px;
+  --sx-space-4: 16px;
+  --sx-space-5: 20px;
+  --sx-space-6: 24px;
+  --sx-space-7: 32px;
+  --sx-space-8: 40px;
+  --sx-space-9: 48px;
+  --sx-space-grid: 14px;
+  --sx-space-studio-gap: clamp(14px, 1.7cqw, 24px);
+  --sx-content-max: 1280px;
+  --sx-classroom-max: 1400px;
+  --layout-content-max: var(--sx-content-max);
+  --layout-grid-gap: var(--sx-space-grid);
+  --studio-gap: var(--sx-space-studio-gap);
+
+  /* 断点数值。@media 不能读取自定义属性，查询里仍写 768px / 1200px / 1350px。 */
+  --sx-bp-phone: 768px;
+  --sx-bp-tablet: 1200px;
+  --sx-bp-projection: 1350px;
+
+  /* 与语义色完全相同的旧名字。 */
+  --color-bg: var(--sx-bg);
+  --color-surface: var(--sx-surface);
+  --color-paper: var(--sx-paper);
+  --color-text-primary: var(--sx-text);
+  --color-text-secondary: var(--sx-text-secondary);
+  --color-text-muted: var(--sx-text-muted);
+  --color-green: var(--sx-green);
+  --color-green-deep: var(--sx-green-deep);
+  --color-coral: var(--sx-coral);
+  --color-border: var(--sx-border);
+
+  /* 色值有差别的旧名字。冻结原值，新代码不要用。 */
+  --sx-legacy-home-paper: #f8f0df;
+  --sx-legacy-home-ink: #3a2017;
+  --sx-legacy-home-muted: #8a6756;
+  --sx-legacy-home-green: #9bb968;
+  --sx-legacy-home-green-strong: #78984a;
+  --sx-legacy-home-coral: #f18c69;
+  --sx-legacy-home-border: #e2c8a4;
+  --sx-legacy-studio-paper: #fff9ec;
+  --sx-legacy-studio-ink: #442417;
+  --sx-legacy-studio-muted: #96735e;
+  --sx-legacy-studio-line: #edd6b7;
+  --sx-legacy-studio-green: #93aa60;
+  --sx-legacy-studio-orange: #f6936d;
+  --home-paper: var(--sx-legacy-home-paper);
+  --home-ink: var(--sx-legacy-home-ink);
+  --home-muted: var(--sx-legacy-home-muted);
+  --home-green: var(--sx-legacy-home-green);
+  --home-green-strong: var(--sx-legacy-home-green-strong);
+  --home-coral: var(--sx-legacy-home-coral);
+  --home-border: var(--sx-legacy-home-border);
+  --studio-paper: var(--sx-legacy-studio-paper);
+  --studio-ink: var(--sx-legacy-studio-ink);
+  --studio-muted: var(--sx-legacy-studio-muted);
+  --studio-line: var(--sx-legacy-studio-line);
+  --studio-green: var(--sx-legacy-studio-green);
+  --studio-orange: var(--sx-legacy-studio-orange);
 }
