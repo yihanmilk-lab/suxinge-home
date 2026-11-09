@@ -1,4 +1,4 @@
-const BACKEND_ORIGIN = 'https://jull.top';
+const BACKEND_ORIGIN = (globalThis as { Deno?: { env: { get(name: string): string | undefined } } }).Deno?.env.get('BACKEND_ORIGIN') || 'https://jull.top';
 const LOGICAL_PREFIX = '/functions/v1/app';
 
 /** 网关可能保留完整逻辑路径，也可能只保留上游名称段；两种情况都还原出业务后缀。 */

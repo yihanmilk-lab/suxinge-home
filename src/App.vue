@@ -133,4 +133,5 @@ initializeAccount();
 
 <style scoped>
 .home-shell{padding:0}.home-shell:before{display:none}.home-shell .main-stage{padding:0}.home-shell :deep(.sidebar){position:fixed;top:14px;left:14px;transform:translateX(-120%);transition:transform .25s ease}.home-shell :deep(.sidebar.open){transform:translateX(0)}.home-shell .mobile-header{display:none}.home-menu{position:fixed;z-index:10;right:20px;bottom:20px;width:42px;height:42px;border:1px solid #ffffffb0;border-radius:50%;background:#fffaf0d9;color:#786448;cursor:pointer;box-shadow:0 3px 15px #654a2922}
+@media(max-width:768px){.home-shell{overflow:visible}.home-shell .home-menu{bottom:max(190px,calc(166px + env(safe-area-inset-bottom)));right:12px}}
 </style>

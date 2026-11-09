@@ -59,10 +59,15 @@ export class ApiController {
     const result = createCustomRole(body);
     if (result.ok && result.role) {
       const viewer = await this.sessions.optional(request, response);
-      if (viewer) await this.persistence.saveRole(viewer, result.role.id, {
-        name: result.role.name, description: result.role.tagline, traits: [], speakingStyle: body.speakingStyle || '',
-        responseStyle: body.relation || '', salutation: '你',
-      });
+      if (viewer) {
+        const speakingStyle = body.speakingStyle?.trim() || '';
+        const relation = body.relation?.trim() || '';
+        await this.persistence.saveRole(viewer, result.role.id, {
+          name: result.role.name, description: result.role.tagline,
+          traits: relation ? [relation.slice(0, 24)] : [],
+          speakingStyle, responseStyle: relation, salutation: '你',
+        });
+      }
     }
     return result;
   }

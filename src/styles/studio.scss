@@ -261,7 +261,7 @@
   .role-traits { flex-wrap:wrap; }
 }
 @media (max-width:768px) {
-  .app-shell.studio-shell { height:100dvh; >.sidebar { position:fixed; top:10px; } .main-stage { padding:62px 12px 20px; } }
+  .app-shell.studio-shell { height:auto; min-height:100dvh; overflow:visible; >.sidebar { position:fixed; top:10px; } .main-stage { padding:62px 12px 20px; } }
   .studio-page { container-type:normal; min-height:0; padding:0 0 24px; font-size:16px; }
   .studio-heading,.creation-page > .studio-heading,.records-page > .studio-heading,.about-page > .studio-heading { width:100%; height:auto; padding:14px 0 25px; margin:0; h1 { margin:14px 0 12px; font-size:36px; } p { font-size:15px; white-space:normal; letter-spacing:.04em; } }
   .studio-kicker { font-size:9px; gap:10px; i { width:25px; } }

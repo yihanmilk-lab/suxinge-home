@@ -36,8 +36,10 @@ const Recognition = voiceWindow.SpeechRecognition || voiceWindow.webkitSpeechRec
 const voiceSupported = !!Recognition;
 const speechSupported = typeof Audio !== 'undefined';
 const listening = ref(false);
-const voiceEnabled = ref(false);
+const voiceEnabled = ref(speechSupported);
 const voiceNotice = ref('');
+const voiceAwaitingGesture = ref(false);
+const welcomeText = '你好呀，我是素心兔。很高兴见到你！今天，你想和我说说话，还是一起看看你的画呢？别着急，我会在这里陪着你。';
 let recognition: RecognitionInstance | null = null;
 let voiceBase = '';
 let voiceFinal = '';
@@ -45,7 +47,14 @@ let voiceRequest: AbortController | null = null;
 let voiceAudio: HTMLAudioElement | null = null;
 let voiceObjectUrl: string | null = null;
 let voiceRevision = 0;
+let retryWelcome: (() => void) | null = null;
+function clearWelcomeRetry() {
+  if (retryWelcome) window.removeEventListener('pointerdown', retryWelcome, true);
+  retryWelcome = null;
+  voiceAwaitingGesture.value = false;
+}
 function stopSpeaking() {
+  clearWelcomeRetry();
   voiceRevision += 1;
   voiceRequest?.abort(); voiceRequest = null;
   if (voiceAudio) { voiceAudio.pause(); voiceAudio.src = ''; voiceAudio = null; }
@@ -67,7 +76,25 @@ async function speak(text: string) {
     voiceObjectUrl = URL.createObjectURL(blob);
     const audio = new Audio(voiceObjectUrl); voiceAudio = audio;
     audio.onended = () => { if (revision === voiceRevision) stopSpeaking(); };
-    await audio.play();
+    try {
+      await audio.play();
+    } catch (error) {
+      if (error instanceof Error && error.name === 'NotAllowedError' && revision === voiceRevision) {
+        voiceNotice.value = '点一下页面，听兔兔和你打招呼。';
+        voiceAwaitingGesture.value = true;
+        retryWelcome = () => {
+          clearWelcomeRetry();
+          if (revision !== voiceRevision || !voiceEnabled.value) return;
+          void audio.play().then(() => { voiceNotice.value = ''; }).catch(() => {
+            voiceNotice.value = '兔兔的声音暂时播放不了，可以继续看文字。';
+            stopSpeaking();
+          });
+        };
+        window.addEventListener('pointerdown', retryWelcome, true);
+        return;
+      }
+      throw error;
+    }
   } catch (error) {
     if (!request.signal.aborted && revision === voiceRevision) {
       voiceNotice.value = '兔兔的声音暂时播放不了，可以继续看文字。';
@@ -79,7 +106,7 @@ function toggleVoice() {
   voiceEnabled.value = !voiceEnabled.value;
   voiceNotice.value = voiceEnabled.value ? '兔兔会读出接下来的回复。' : '兔兔的声音已关闭。';
   if (!voiceEnabled.value) stopSpeaking();
-  else speak('你好呀，我是素心兔。你可以和我说说话。');
+  else speak(welcomeText);
 }
 function toggleListening() {
   if (listening.value) { recognition?.stop(); return; }
@@ -448,6 +475,7 @@ async function submitMessage() {
 onMounted(async () => {
   updateSceneMetrics();
   window.addEventListener("resize", updateSceneMetrics);
+  if (voiceEnabled.value) void speak(welcomeText);
   await loadPreferences();
   if (disposed) return;
   retentionDays.value = preferences.value?.retentionDays || 30;
@@ -479,7 +507,7 @@ onBeforeUnmount(() => {
     <div class="story-greeting" aria-live="polite">
       <span class="speaker-name">✿ 素心兔</span>
       <div ref="transcriptRef" class="scene-transcript" aria-label="对话内容">
-        <p v-if="!messages.length">你好呀，欢迎来到素心阁！<br>今天，想和我一起做什么呢？</p>
+        <p v-if="!messages.length">你好呀，我是素心兔。很高兴见到你！<br>今天，你想和我说说话，还是一起看看你的画呢？</p>
         <button v-if="historyHasMore" type="button" class="earlier-messages" :disabled="loadingConversation || isSending" @click="loadEarlierMessages">查看更早消息</button>
         <p v-for="item in messages" :key="item.id" :class="{ 'my-message': item.role === 'user' }"><small>{{ item.role === 'user' ? '我' : '素心兔' }}</small>{{ item.content }}</p>
         <p v-if="isSending" class="thinking-copy">让我想一想……</p>
@@ -543,7 +571,7 @@ onBeforeUnmount(() => {
         <button class="mic-button" type="button" :aria-label="listening ? '停止语音输入' : '开始语音输入'" :aria-pressed="listening" :disabled="isSending" @click="toggleListening">{{ listening ? "■" : "🎙" }}</button><input id="message-input" ref="inputRef" v-model="message" type="text" :placeholder="placeholder" aria-label="对话内容" />
         <button type="submit" aria-label="发送消息" :disabled="listening || isSending || checkingPreferences || loadingConversation || panelBusy">➜</button>
       </form>
-      <p class="scene-footer" role="status">{{ voiceNotice || (voiceSupported ? "点麦克风说话，语音由浏览器识别；检查文字后发送 ✿" : "此浏览器暂不支持语音输入，你可以打字告诉兔兔 ✿") }}</p>
+      <p class="scene-footer" role="status">{{ voiceNotice || (voiceSupported ? "点麦克风说话，语音由浏览器识别；检查文字后发送 ✿" : "此浏览器暂不支持语音输入，你可以打字告诉兔兔 ✿") }} <button v-if="voiceAwaitingGesture" type="button" @click="retryWelcome?.()">▶ 听兔兔打招呼</button></p>
     </div>
   </section>
 </template>
@@ -1257,4 +1285,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .scene-voice-toggle{position:absolute;top:5%;right:calc(5% + 145px);padding:10px 17px;border:1px solid #e1d1b4;border-radius:100px;background:#fffcf1e8;color:#765c43;cursor:pointer;box-shadow:0 5px 18px #70552b1a}.scene-voice-toggle[aria-pressed="true"]{background:#eef3dc;color:#708848}.scene-composer .mic-button{flex:none;width:40px;height:40px;background:#edf1e1;color:#708a4c;font-size:18px}.scene-composer .mic-button[aria-pressed="true"]{background:#eab5a2;color:#fff;animation:mic-pulse 1.2s ease-in-out infinite}@keyframes mic-pulse{50%{box-shadow:0 0 0 7px #eab5a255}}@media(max-width:768px){.scene-voice-toggle{top:9%;right:4%;font-size:11px;padding:8px 12px}.scene-footer{min-height:25px}}
+@media(max-width:768px){
+  .immersive-home{position:relative;inset:auto;width:100%;min-height:max(100dvh,760px);overflow:hidden}
+  .scene-dock{bottom:max(24px,env(safe-area-inset-bottom))}
+}
 </style>

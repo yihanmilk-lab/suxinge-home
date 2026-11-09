@@ -5,6 +5,7 @@ import { DatabaseService } from '../database/database.service.js';
 
 export const SESSION_COOKIE = 'suxinge_session';
 const SESSION_MS = 30 * 86400000;
+const RENEW_INTERVAL_MS = 60 * 60 * 1000;
 export type Viewer = { id: string; username?: string | null; saveHistory: boolean; retentionDays: number; historyVersion: number; expiresAt: Date | null; sessionId?: string };
 export type ViewerRequest = Request & { viewer?: Viewer };
 
@@ -36,14 +37,21 @@ export class SessionService {
           await tx.$queryRaw`SELECT id FROM users WHERE id = ${owner.userId}::uuid FOR UPDATE`;
           const session = await tx.session.findUnique({ where: { tokenHash }, include: { user: true } });
           if (!session || session.expiresAt <= now || (session.user.expiresAt && session.user.expiresAt <= now)) return undefined;
-          await tx.session.update({ where: { id: session.id }, data: { expiresAt } });
-          const user = await tx.user.update({ where: { id: session.userId }, data: { expiresAt: session.user.username ? null : expiresAt } });
+          // Active sessions stay valid for 30 days, but the expiry row is rewritten at most hourly.
+          const renew = this.needsRenewal(session.expiresAt, now)
+            || (!session.user.username && (!session.user.expiresAt || this.needsRenewal(session.user.expiresAt, now)));
+          let user = session.user;
+          if (renew) {
+            await tx.session.update({ where: { id: session.id }, data: { expiresAt } });
+            if (!session.user.username) user = await tx.user.update({ where: { id: session.userId }, data: { expiresAt } });
+          }
           return { id: user.id, username: user.username, saveHistory: user.saveHistory, retentionDays: user.retentionDays,
-            historyVersion: user.historyVersion, expiresAt: user.expiresAt, sessionId: session.id };
+            historyVersion: user.historyVersion, expiresAt: user.expiresAt, sessionId: session.id, renewed: renew };
         });
         if (viewer) {
-          if (setCookie) this.cookie(response, token);
-          return viewer;
+          if (setCookie && viewer.renewed) this.cookie(response, token);
+          const { renewed: _renewed, ...identity } = viewer;
+          return identity;
         }
       }
     }
@@ -57,10 +65,13 @@ export class SessionService {
       historyVersion: user.historyVersion, expiresAt: user.expiresAt, sessionId: user.sessions[0].id };
   }
 
+  private needsRenewal(expiresAt: Date, now: Date) {
+    return expiresAt.getTime() - now.getTime() <= SESSION_MS - RENEW_INTERVAL_MS;
+  }
+
   async optional(request: ViewerRequest, response: Response) {
     if (!this.database.ready) return undefined;
-    try { return request.viewer ?? await this.resolve(request, response); }
-    catch { return undefined; }
+    return request.viewer ?? await this.resolve(request, response);
   }
 
   clear(response: Response) {

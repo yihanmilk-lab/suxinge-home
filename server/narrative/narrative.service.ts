@@ -1,4 +1,4 @@
-import { BadGatewayException, Inject, Injectable } from '@nestjs/common';
+import { BadGatewayException, Inject, Injectable, Logger } from '@nestjs/common';
 import { generateText } from '../generate.js';
 import { SafetyService } from '../safety/safety.service.js';
 import type { LetterDto, RoleRegenerateDto, StoryRewriteDto, ChildStoryDto, ClassroomBranchDto } from '../api/api.dto.js';
@@ -29,6 +29,7 @@ function parseRoleJson(text: string): Record<string, unknown> {
 
 @Injectable()
 export class NarrativeService {
+  private readonly logger = new Logger(NarrativeService.name);
   constructor(@Inject(SafetyService) private readonly safetyService: SafetyService) {}
 
   /** Deliberately avoids ChatService: classroom text must not enter personal chat history. */
@@ -70,7 +71,10 @@ export class NarrativeService {
       });
       if (this.safetyService.blocked(JSON.stringify(scenes))) return { scenes: [], ...this.safetyService.response() };
       return { title: parsed.title.slice(0, 60), scenes };
-      } catch { /* Retry one malformed or unavailable model response. */ }
+      } catch (error) {
+        const reason = error instanceof Error ? error.name : 'Error';
+        this.logger.warn(`儿童故事第 ${attempt + 1} 次生成未完成：${reason}`);
+      }
     }
     throw new BadGatewayException('故事生成暂不可用，请稍后重试');
   }
