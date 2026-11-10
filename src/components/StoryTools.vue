@@ -5,7 +5,7 @@ import { useCreations } from '@/composables/useCreations';
 import VoiceInput from '@/components/VoiceInput.vue';
 import rabbit from '@/assets/suxin-rabbit-transparent.png';
 const props=defineProps<{ title:string; scene:string; storyText:string; topic:string; topicLocked?:boolean; picture?:string; allowUseIdea?:boolean }>();
-const emit=defineEmits<{ close:[]; roles:[]; records:[]; create:[context:string]; topic:[value:string]; useIdea:[value:string] }>();
+const emit=defineEmits<{ close:[]; records:[]; create:[context:string]; topic:[value:string]; useIdea:[value:string] }>();
 const {save,storageNotice}=useCreations();
 const input=ref(''); const busy=ref(false); const listening=ref(false); const notice=ref('');
 const messages=ref<Array<{role:'user'|'assistant';text:string}>>([]); const transcript=ref<HTMLElement|null>(null);

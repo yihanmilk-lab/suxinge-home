@@ -7,7 +7,7 @@ import { describeDrawing, generateChildStory, generateStoryImage, generateStoryW
 import { apiUrl, MEDIA_BASE } from '@/api/base';
 import { useCreations } from '@/composables/useCreations';
 const props=defineProps<{incomingDrawing?: {file: File; id: number} | null; incomingStoryText?: {text: string; id: number} | null}>();
-const emit=defineEmits<{ exit:[]; records:[]; roles:[]; create:[context:string] }>();
+const emit=defineEmits<{ exit:[]; records:[]; create:[context:string] }>();
 const { save: saveCreation, storageNotice } = useCreations();
 const savedId=ref<string>();
 const stage=ref(-1); const source=ref(''); const image=ref(''); const description=ref(''); const topic=ref('一起认识画里的角色');
@@ -164,7 +164,7 @@ function saveStory(){if(!scenes.value.length||saved.value)return;const record=sa
  </template>
  <template v-else><small>故事的收尾 · 回到素心阁</small><h2>把故事带回木屋</h2><p class="lead">{{ title }}的故事暂时讲到这里。素心兔在木屋等你，可以留下想法，也可以安静结束。</p><video ref="video" class="cabin-video" :src="MEDIA_BASE + '/videos/%E8%A7%86%E9%A2%91%E8%8A%82%E7%82%B9%2010.mp4'" controls playsinline preload="metadata" aria-label="回到木屋视频"/><div class="scene-note">你选择了：{{ selectedAction || "随故事一起走" }}。{{ scenes[scenes.length-1]?.text }}</div><label class="reflection">素心兔：“哪一幕让你想停下来？有什么想对自己或故事里的朋友说的吗？”（可以不写）<textarea v-model="reflection" maxlength="300" placeholder="我想说……" @input="saved=false;wish=''" /></label><VoiceInput v-model="reflection" :max-length="300" @listening="storyListening=$event" @update:model-value="saved=false; wish=''" /><button :disabled="wishBusy||storyListening" @click="makeWish">{{ wishBusy ? "素心兔正在写寄语……" : "请素心兔写一段寄语" }}</button><div v-if="wish" class="scene-note"><strong>素心兔的故事寄语</strong><p>{{ wish }}</p></div><div class="actions"><button @click="stage=3">‹ 回到故事</button><button @click="toolsOpen=true">和素心兔聊聊</button><button class="primary" :disabled="saved" @click="saveStory">{{ saved ? "故事已保存" : "保存故事文字" }}</button><button v-if="saved" @click="emit('records')">查看记录</button><button @click="reset">开始新故事</button></div><p class="hint">保存包含画面描述和故事文字，不含原画和生成图片。</p></template>
  <p v-if="notice" class="notice" role="status">{{ notice }}</p><div v-if="safety" class="safety" role="alert">{{ safety }}</div>
-<StoryTools v-if="toolsOpen" :title="scene ? `${title} · ${scene.title}` : '我的画'" :scene="topic" :story-text="scene?.text || description" :topic="topic" :topic-locked="true" :picture="pictures[current] || source" :allow-use-idea="stage===2" @use-idea="useChatIdea" @topic="topic=$event" @close="toolsOpen=false" @roles="emit('roles')" @records="emit('records')" @create="emit('create', $event)" />
+<StoryTools v-if="toolsOpen" :title="scene ? `${title} · ${scene.title}` : '我的画'" :scene="topic" :story-text="scene?.text || description" :topic="topic" :topic-locked="true" :picture="pictures[current] || source" :allow-use-idea="stage===2" @use-idea="useChatIdea" @topic="topic=$event" @close="toolsOpen=false" @records="emit('records')" @create="emit('create', $event)" />
 </section><aside v-if="stage!==2 && stage!==3" class="paper companion"><img :src="rabbit" alt="素心兔"/><h2>素心兔陪着你</h2><p>你画里的故事，由你来决定。看错了可以改，不想继续时可以停下。</p><div class="scene-note">✿ 画作和故事都不能用来诊断心理状况。</div><p class="hint">如果你正受到伤害或感到不安全，请尽快告诉身边信任的大人。</p></aside></div></main>
 </template>
 <style scoped>

@@ -1,14 +1,15 @@
 import { createRouter, createWebHashHistory } from "vue-router";
 import HomePage from "@/components/HomePage.vue";
 import StoryJourney from "@/components/StoryJourney.vue";
-import StartChatPage from "@/components/StartChatPage.vue";
 import CreationPage from "@/components/CreationPage.vue";
 import CreationRecordsPage from "@/components/CreationRecordsPage.vue";
 import AboutPage from "@/components/AboutPage.vue";
-import RoleManagementPage from "@/components/RoleManagementPage.vue";
 import ClassroomResearchPage from "@/components/ClassroomResearchPage.vue";
 
-export const pageKeys = ["home", "story", "classroom", "chat", "roles", "create", "records", "about"] as const;
+// v1.1 unregisters 开始对话 (#/chat) and 陪伴角色 (#/roles). The page
+// components stay on disk. Those hashes are not named routes; the catch-all
+// below redirects them, and any other unknown path, to home.
+export const pageKeys = ["home", "story", "classroom", "create", "records", "about"] as const;
 export type PageKey = (typeof pageKeys)[number];
 
 export function isPageKey(value: string): value is PageKey {
@@ -43,8 +44,6 @@ export const router = createRouter({
     { path: "/", name: "home", component: HomePage },
     { path: "/story", name: "story", component: StoryJourney, meta: { keepAlive: true } },
     { path: "/classroom", name: "classroom", component: ClassroomResearchPage, meta: { keepAlive: true } },
-    { path: "/chat", name: "chat", component: StartChatPage },
-    { path: "/roles", name: "roles", component: RoleManagementPage },
     { path: "/create", name: "create", component: CreationPage },
     { path: "/records", name: "records", component: CreationRecordsPage },
     { path: "/about", name: "about", component: AboutPage },
