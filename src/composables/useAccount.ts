@@ -70,7 +70,7 @@ async function authRequest(path: string, body?: unknown): Promise<AccountProfile
   }
   return data as unknown as AccountProfile;
   } catch (error) {
-    if (controller.signal.aborted) throw new Error('账号服务连接超时，仍可继续临时对话。请稍后重试。');
+    if (controller.signal.aborted) throw new Error('账号服务连接超时，仍可继续临时对话。请稍后重试。', { cause: error });
     throw error;
   } finally { clearTimeout(timeout); }
 }
@@ -167,7 +167,7 @@ async function changeAccount(action: 'login' | 'register' | 'logout', credential
       } catch { if (revision === requestRevision) acceptIdentity(null); }
       if (revision === requestRevision) accountError.value = failure;
     }
-    throw new Error(failure);
+    throw new Error(failure, { cause: error });
   } finally {
     accountBusy.value = false;
     notifyTabs('changed');

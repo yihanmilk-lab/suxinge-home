@@ -1,0 +1,6 @@
+dist
+node_modules
+server/generated
+package-lock.json
+docs/frontend-review/screenshots
+coverage

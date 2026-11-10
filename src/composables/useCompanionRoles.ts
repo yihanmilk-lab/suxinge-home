@@ -129,8 +129,8 @@ export function useCompanionRoles() {
       serverNotice.value = '';
       return saved;
     } catch (error) {
-      if (identity !== identityRevision) throw new Error('账号身份已变化，请重新操作。');
-      throw new Error(`已保存在本机，服务端尚未保存。${error instanceof Error ? error.message : '请稍后重试。'}`);
+      if (identity !== identityRevision) throw new Error('账号身份已变化，请重新操作。', { cause: error });
+      throw new Error(`已保存在本机，服务端尚未保存。${error instanceof Error ? error.message : '请稍后重试。'}`, { cause: error });
     }
   }
 
