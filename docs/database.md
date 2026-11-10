@@ -96,6 +96,39 @@ docker compose --env-file .env.database.local down
 
 已接入用户名密码账号，详见 [账号与登录](./accounts.md)。Cookie 丢失后无法恢复未注册的访客记录；注册用户可在连接同一服务的其他设备重新登录，恢复该账号尚未过期的服务端数据。
 
+## 取值约束
+
+这些限制加在 PostgreSQL 上，不改列名，也不把列改成 Prisma 枚举。Prisma 7 还不能在 `schema.prisma` 里声明 `CHECK`；若把 `high-risk` 做成枚举，必须写成 `high_risk @map("high-risk")`，生成的客户端读出来会是 `high_risk`，和现有字符串字面量、安全分类接口不一致。因此列在 Prisma 模型里仍是 `String`，允许值由迁移里的 `CHECK` 保证。
+
+| 列 | 数据库接受的值 | 约束 |
+| --- | --- | --- |
+| `messages.from` | `me`、`rabbit` | `messages_from_check`，已在 `202610170001_initial` 中创建 |
+| `safety_events.level` | `high-risk` | `safety_events_level_check`，见 `202611090001_safety_event_value_checks` |
+| `safety_events.action` | `blocked` | `safety_events_action_check`，见同一迁移 |
+| `safety_events.channel` | 不限制 | 目前只有聊天写入 `chat`，但 `safetyEvent` 的入口参数仍是任意字符串 |
+| `creations.kind` | 不限制 | 作品存档尚未接入；唯一插入是清理测试夹具，浏览器里的 `letter` / `picture` / `story` 不写入本表 |
+| `conversations.roleId` | 不限制，且不加外键 | 存的是内置角色 id 或 `Role.key`，不是 `Role.id` |
+
+分类器还会得到 `distress` 和 `normal`，这两类不会写入 `safety_events`。写信请求里的 `from` 只用于整理正文，不写入 `messages`。
+
+`ADD CONSTRAINT` 会检查已有行。出现其他取值时迁移直接失败，不会改写或删除这些行。执行 `npm run db:migrate` 之前可以先查：
+
+```sql
+SELECT "level", count(*) FROM "safety_events" WHERE "level" IS DISTINCT FROM 'high-risk' GROUP BY 1;
+SELECT "action", count(*) FROM "safety_events" WHERE "action" IS DISTINCT FROM 'blocked' GROUP BY 1;
+```
+
+有结果时先处理这些行，再重新迁移。空结果表示现有数据已经符合约束。
+
+回滚只去掉本次新增的两个约束，不改已有行，也不动 `messages_from_check`。下面的语句是手工执行的，不能放进 `prisma migrate`，否则部署时会把刚加上的约束立刻删掉：
+
+```sql
+ALTER TABLE "safety_events" DROP CONSTRAINT IF EXISTS "safety_events_level_check";
+ALTER TABLE "safety_events" DROP CONSTRAINT IF EXISTS "safety_events_action_check";
+```
+
+执行后这两列重新接受任意字符串。需要恢复限制时，重新执行迁移文件里的两条 `ADD CONSTRAINT`。同一段回滚也写在 `prisma/migrations/202611090001_safety_event_value_checks/migration.sql` 的注释中。
+
 ## 故障排查
 
 `/api/health` 能返回，并不意味着数据库已经可用。检查数据库相关接口的返回、数据库进程和迁移结果。
