@@ -11,7 +11,7 @@ $sx-bp-projection: 1350px;
   @media (max-width: $sx-bp-phone) { @content; }
 }
 @mixin sx-tablet {
-  @media (min-width: 769px) and (max-width: $sx-bp-tablet) { @content; }
+  @media (min-width: $sx-bp-phone + 1) and (max-width: $sx-bp-tablet) { @content; }
 }
 @mixin sx-projection {
   @media (min-width: $sx-bp-projection) { @content; }
@@ -124,11 +124,6 @@ $sx-bp-projection: 1350px;
   --layout-content-max: var(--sx-content-max);
   --layout-grid-gap: var(--sx-space-grid);
   --studio-gap: var(--sx-space-studio-gap);
-
-  /* 断点数值。@media 不能读取自定义属性，查询里仍写 768px / 1200px / 1350px。 */
-  --sx-bp-phone: 768px;
-  --sx-bp-tablet: 1200px;
-  --sx-bp-projection: 1350px;
 
   /* 与语义色完全相同的旧名字。 */
   --color-bg: var(--sx-bg);

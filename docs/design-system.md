@@ -181,7 +181,7 @@
 
 ## 8. 断点
 
-正式断点只有三个。`@media` 读不到自定义属性，查询里写数值，并和 `$sx-bp-phone`、`$sx-bp-tablet`、`$sx-bp-projection` 保持一致。`tokens.scss` 提供 `sx-phone`、`sx-tablet`、`sx-projection` 三个 mixin。
+正式断点只有三个，只记在 Sass 变量 `$sx-bp-phone`（768px）、`$sx-bp-tablet`（1200px）、`$sx-bp-projection`（1350px）里。不另设 CSS 断点变量，避免和媒体查询各写一份。`tokens.scss` 提供 `sx-phone`、`sx-tablet`、`sx-projection` 三个 mixin。平板从 `$sx-bp-phone + 1` 起算。现有页面里的 `@media` 仍写对应的像素值。
 
 | 名称 | 范围 | 布局 |
 | --- | --- | --- |
